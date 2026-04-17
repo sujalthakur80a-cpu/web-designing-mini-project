@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LaptopVault — College Project Showcase</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f0e8;
+      --accent: #c8ff00;
+      --mid: #1e1e1e;
+      --border: #2e2e2e;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', sans-serif;
+      --display: 'Bebas Neue', cursive;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    /* ── CURSOR ── */
+    body { cursor: none; }
+    #cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.08s ease, width 0.2s, height 0.2s;
+      mix-blend-mode: difference;
+    }
+    #cursor.big { width: 40px; height: 40px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 48px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+    }
+    .nav-logo {
+      font-family: var(--display);
+      font-size: 28px;
+      letter-spacing: 4px;
+      color: var(--accent);
+    }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-decoration: none;
+      color: var(--white);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--accent); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      opacity: 0.04;
+      pointer-events: none;
+    }
+    .hero-bg span {
+      border-right: 1px solid #fff;
+      border-bottom: 1px solid #fff;
+    }
+    .ticker {
+      position: absolute;
+      top: 50%;
+      left: 0; right: 0;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .ticker-inner {
+      display: inline-flex;
+      animation: ticker 20s linear infinite;
+      font-family: var(--display);
+      font-size: 180px;
+      letter-spacing: 10px;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.06);
+    }
+    .ticker-inner span { margin-right: 60px; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .hero-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .hero-title {
+      font-family: var(--display);
+      font-size: clamp(72px, 12vw, 160px);
+      line-height: 0.92;
+      letter-spacing: 2px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s forwards;
+    }
+    .hero-title .line2 { color: var(--accent); }
+    .hero-sub {
+      font-size: 16px;
+      font-weight: 300;
+      max-width: 480px;
+      margin-top: 28px;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s forwards;
+      color: rgba(245,240,232,0.6);
+    }
+    .hero-cta {
+      margin-top: 48px;
+      display: flex;
+      gap: 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s forwards;
+    }
+    .btn-primary {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      background: var(--accent);
+      color: var(--black);
+      border: none;
+      cursor: none;
+      font-weight: 600;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(200,255,0,0.3); }
+    .btn-outline {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      background: transparent;
+      color: var(--white);
+      border: 1px solid var(--border);
+      cursor: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .hero-scroll {
+      position: absolute;
+      right: 48px;
+      bottom: 80px;
+      writing-mode: vertical-rl;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      animation: fadeUp 1s 1.2s forwards;
+    }
+    .hero-scroll::after {
+      content: '';
+      width: 1px;
+      height: 60px;
+      background: rgba(255,255,255,0.2);
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stat {
+      padding: 32px 48px;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--display);
+      font-size: 48px;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-top: 6px;
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      padding: 80px 48px 48px;
+    }
+    .section-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
+    .section-title {
+      font-family: var(--display);
+      font-size: clamp(40px, 6vw, 80px);
+      letter-spacing: 2px;
+    }
+
+    /* ── LAPTOPS GRID ── */
+    #laptops { padding-bottom: 80px; }
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      padding: 0 48px 48px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: rgba(255,255,255,0.5);
+      cursor: none;
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--black);
+    }
+    .laptops-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+    }
+    .laptop-card {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .laptop-card:hover { background: var(--mid); }
+    .laptop-card:hover .card-arrow { opacity: 1; transform: translate(0,0); }
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .card-emoji {
+      font-size: 56px;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .card-name {
+      font-family: var(--display);
+      font-size: 28px;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .card-brand {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .card-specs {
+      list-style: none;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-specs li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .card-specs li span:first-child {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .card-specs li span:last-child {
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .card-price {
+      font-family: var(--display);
+      font-size: 36px;
+      margin-top: 24px;
+      color: var(--accent);
+    }
+    .card-arrow {
+      position: absolute;
+      top: 24px; right: 24px;
+      font-size: 20px;
+      opacity: 0;
+      transform: translate(-6px, 6px);
+      transition: all 0.3s;
+    }
+
+    /* ── COMPARISON TABLE ── */
+    #compare { background: var(--mid); padding-bottom: 80px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .table-wrap { overflow-x: auto; padding: 0 48px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    thead th {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      padding: 16px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    thead th:first-child { color: var(--accent); }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.2s; }
+    tbody tr:hover { background: rgba(200,255,0,0.04); }
+    tbody td {
+      padding: 16px 20px;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    tbody td:first-child { color: rgba(255,255,255,0.5); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+    .best { color: var(--accent); font-weight: 600; }
+
+    /* ── ABOUT ── */
+    #about { padding: 0 48px 80px; }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      margin-top: 20px;
+    }
+    .about-text p {
+      font-size: 16px;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 20px;
+      font-weight: 300;
+    }
+    .about-facts {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      border: 1px solid var(--border);
+    }
+    .fact {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .fact:last-child { border-bottom: none; }
+    .fact-q {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .fact-a { font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.7); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-logo {
+      font-family: var(--display);
+      font-size: 22px;
+      letter-spacing: 4px;
+      color: var(--accent);
+    }
+    .footer-info {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.3);
+      text-align: right;
+      line-height: 1.8;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      #hero { padding: 0 24px 60px; }
+      .stats-bar { grid-template-columns: repeat(2,1fr); }
+      .stat { padding: 24px; }
+      .laptops-grid { grid-template-columns: 1fr 1fr; }
+      .section-head { padding: 60px 24px 32px; }
+      .filter-bar { padding: 0 24px 32px; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      footer { flex-direction: column; gap: 20px; text-align: center; }
+      .footer-info { text-align: center; }
+    }
+    @media (max-width: 560px) {
+      .laptops-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .hero-title { font-size: 64px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">LaptopVault</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#laptops">Collection</a></li>
+    <li><a href="#compare">Compare</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="ticker">
+    <div class="ticker-inner">
+      <span>LAPTOPS</span><span>SPECS</span><span>PERFORMANCE</span><span>DESIGN</span>
+      <span>LAPTOPS</span><span>SPECS</span><span>PERFORMANCE</span><span>DESIGN</span>
+    </div>
+  </div>
+  <div class="hero-tag">// College Project — 2024</div>
+  <h1 class="hero-title">
+    THE LAPTOP<br><span class="line2">VAULT</span>
+  </h1>
+  <p class="hero-sub">A curated showcase of the world's most powerful laptops — analyzed, compared, and ranked for every type of user.</p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="document.getElementById('laptops').scrollIntoView({behavior:'smooth'})">Explore Collection</button>
+    <button class="btn-outline" onclick="document.getElementById('compare').scrollIntoView({behavior:'smooth'})">Compare Specs</button>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-num" data-target="12">0</div>
+    <div class="stat-label">Laptops Featured</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" data-target="6">0</div>
+    <div class="stat-label">Brands Covered</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" data-target="40">0</div>
+    <div class="stat-label">Specs Compared</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" data-target="100">0</div>
+    <div class="stat-label">% Original Research</div>
+  </div>
+</div>
+
+<!-- LAPTOPS COLLECTION -->
+<section id="laptops">
+  <div class="section-head">
+    <span class="section-num">01 /</span>
+    <h2 class="section-title">The Collection</h2>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="gaming">Gaming</button>
+    <button class="filter-btn" data-filter="professional">Professional</button>
+    <button class="filter-btn" data-filter="ultrabook">Ultrabook</button>
+    <button class="filter-btn" data-filter="budget">Budget</button>
+  </div>
+  <div class="laptops-grid" id="laptopGrid">
+    <!-- Cards injected by JS -->
+  </div>
+</section>
+
+<!-- COMPARISON TABLE -->
+<section id="compare">
+  <div class="section-head">
+    <span class="section-num">02 /</span>
+    <h2 class="section-title">Spec Comparison</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Specification</th>
+          <th>MacBook Pro 16"</th>
+          <th>Dell XPS 15</th>
+          <th>ASUS ROG Zephyrus</th>
+          <th>Lenovo ThinkPad X1</th>
+          <th>HP Spectre x360</th>
+        </tr>
+      </thead>
+      <tbody id="compTable"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-head">
+    <span class="section-num">03 /</span>
+    <h2 class="section-title">About This Project</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>This portfolio website is a college project focused on the in-depth study and comparison of modern laptop computers. It covers everything from entry-level budget machines to high-performance gaming rigs and professional workstations.</p>
+      <p>Through extensive research, specification analysis, and category breakdowns, this project aims to serve as a useful reference for anyone looking to understand the laptop landscape in 2024.</p>
+      <p>Each laptop was evaluated across processor performance, display quality, battery life, build quality, thermal management, and value-for-money ratio.</p>
+    </div>
+    <div class="about-facts">
+      <div class="fact">
+        <div class="fact-q">Project Type</div>
+        <div class="fact-a">Academic Portfolio — Computer Science / IT Department</div>
+      </div>
+      <div class="fact">
+        <div class="fact-q">Methodology</div>
+        <div class="fact-a">Spec sheet analysis, benchmark data, user review aggregation</div>
+      </div>
+      <div class="fact">
+        <div class="fact-q">Categories Covered</div>
+        <div class="fact-a">Gaming, Ultrabooks, Professional, Budget, 2-in-1 Convertibles</div>
+      </div>
+      <div class="fact">
+        <div class="fact-q">Key Findings</div>
+        <div class="fact-a">Apple Silicon and AMD Ryzen dominate efficiency; OLED displays becoming mainstream</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">LaptopVault</div>
+  <div class="footer-info">
+    College Project · 2024<br>
+    Department of Computer Science<br>
+    Built with Pure HTML / CSS / JS
+  </div>
+</footer>
+
+<script>
+  /* ── CURSOR ── */
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('button, a, .laptop-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+  });
+
+  /* ── HERO BG GRID ── */
+  const heroBg = document.getElementById('heroBg');
+  for(let i = 0; i < 96; i++) heroBg.innerHTML += '<span></span>';
+
+  /* ── LAPTOP DATA ── */
+  const laptops = [
+    { tag: 'Professional', emoji: '🍎', name: 'MacBook Pro 16"', brand: 'Apple', specs: { CPU: 'M3 Max', RAM: '36GB', Storage: '1TB SSD', Display: '16.2" Liquid Retina XDR', Battery: '22 hrs' }, price: '₹2,49,900', cat: 'professional' },
+    { tag: 'Gaming', emoji: '🎮', name: 'ROG Zephyrus G14', brand: 'ASUS', specs: { CPU: 'Ryzen 9 8945HS', RAM: '32GB', Storage: '1TB SSD', Display: '14" OLED 120Hz', Battery: '10 hrs' }, price: '₹1,89,990', cat: 'gaming' },
+    { tag: 'Ultrabook', emoji: '✨', name: 'XPS 15 9530', brand: 'Dell', specs: { CPU: 'Core i9-13900H', RAM: '32GB', Storage: '1TB SSD', Display: '15.6" OLED Touch', Battery: '13 hrs' }, price: '₹1,99,990', cat: 'ultrabook' },
+    { tag: 'Professional', emoji: '🏢', name: 'ThinkPad X1 Carbon', brand: 'Lenovo', specs: { CPU: 'Core Ultra 7', RAM: '32GB', Storage: '1TB SSD', Display: '14" IPS 2.8K', Battery: '15 hrs' }, price: '₹1,69,990', cat: 'professional' },
+    { tag: 'Ultrabook', emoji: '💎', name: 'Spectre x360 14"', brand: 'HP', specs: { CPU: 'Core Ultra 7 155U', RAM: '16GB', Storage: '512GB SSD', Display: '14" OLED Touch', Battery: '17 hrs' }, price: '₹1,49,990', cat: 'ultrabook' },
+    { tag: 'Gaming', emoji: '🔥', name: 'Razer Blade 16', brand: 'Razer', specs: { CPU: 'Core i9-14900HX', RAM: '32GB', Storage: '1TB SSD', Display: '16" QHD+ 240Hz', Battery: '8 hrs' }, price: '₹2,99,990', cat: 'gaming' },
+    { tag: 'Budget', emoji: '💸', name: 'IdeaPad Slim 5', brand: 'Lenovo', specs: { CPU: 'Ryzen 7 7730U', RAM: '16GB', Storage: '512GB SSD', Display: '15.6" FHD IPS', Battery: '12 hrs' }, price: '₹59,990', cat: 'budget' },
+    { tag: 'Gaming', emoji: '⚡', name: 'Legion Pro 5i', brand: 'Lenovo', specs: { CPU: 'Core i7-13700HX', RAM: '16GB', Storage: '512GB SSD', Display: '16" IPS 165Hz', Battery: '7 hrs' }, price: '₹1,09,990', cat: 'gaming' },
+    { tag: 'Budget', emoji: '🎓', name: 'VivoBook 15', brand: 'ASUS', specs: { CPU: 'Ryzen 5 7520U', RAM: '8GB', Storage: '512GB SSD', Display: '15.6" FHD', Battery: '10 hrs' }, price: '₹49,990', cat: 'budget' },
+  ];
+
+  const grid = document.getElementById('laptopGrid');
+
+  function renderCards(filter) {
+    const filtered = filter === 'all' ? laptops : laptops.filter(l => l.cat === filter);
+    grid.innerHTML = filtered.map(l => `
+      <div class="laptop-card">
+        <div class="card-arrow">↗</div>
+        <span class="card-tag">${l.tag}</span>
+        <span class="card-emoji">${l.emoji}</span>
+        <div class="card-name">${l.name}</div>
+        <div class="card-brand">${l.brand}</div>
+        <ul class="card-specs">
+          ${Object.entries(l.specs).map(([k,v]) => `<li><span>${k}</span><span>${v}</span></li>`).join('')}
+        </ul>
+        <div class="card-price">${l.price}</div>
+      </div>
+    `).join('');
+    // re-bind cursor for new cards
+    document.querySelectorAll('.laptop-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+    });
+  }
+
+  renderCards('all');
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCards(btn.dataset.filter);
+    });
+  });
+
+  /* ── COMPARISON TABLE ── */
+  const compRows = [
+    ['Processor Gen', 'M3 Max (3nm)', 'Core i9-13900H', 'Ryzen 9 8945HS', 'Core Ultra 7', 'Core Ultra 7 155U'],
+    ['RAM', '36GB LPDDR5', '32GB DDR5', '32GB DDR5', '32GB LPDDR5', '16GB LPDDR5'],
+    ['Storage', '1TB NVMe', '1TB NVMe', '1TB NVMe', '1TB NVMe', '512GB NVMe'],
+    ['Display Type', 'Liquid Retina XDR', 'OLED Touch', 'OLED 120Hz', 'IPS 2.8K', 'OLED Touch'],
+    ['GPU', 'M3 Max 40-core', 'NVIDIA RTX 4060', 'RTX 4060 Mobile', 'Intel Arc', 'Intel Arc'],
+    ['Battery Life', '22 hours ★', '13 hours', '10 hours', '15 hours', '17 hours'],
+    ['Weight', '2.14 kg', '1.86 kg', '1.65 kg ★', '1.12 kg ★', '1.39 kg'],
+    ['Build', 'Aluminium', 'CNC Aluminium', 'Magnesium Alloy', 'Carbon Fibre ★', 'Anodised Al'],
+    ['Price (INR)', '₹2,49,900', '₹1,99,990', '₹1,89,990', '₹1,69,990', '₹1,49,990 ★'],
+  ];
+
+  const bestMap = {
+    'Battery Life': '22 hours ★',
+    'Weight': '1.12 kg ★',
+    'Price (INR)': '₹1,49,990 ★',
+    'Build': 'Carbon Fibre ★',
+  };
+
+  const tbody = document.getElementById('compTable');
+  tbody.innerHTML = compRows.map(row => `
+    <tr>
+      ${row.map((cell, i) => {
+        const isBest = i > 0 && cell.includes('★');
+        return `<td class="${isBest ? 'best' : ''}">${cell}</td>`;
+      }).join('')}
+    </tr>
+  `).join('');
+
+  /* ── COUNTER ANIMATION ── */
+  function animateCounter(el) {
+    const target = +el.dataset.target;
+    let current = 0;
+    const step = target / 40;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.floor(current) + (el.dataset.target === '100' ? '%' : '');
+      if (current >= target) clearInterval(timer);
+    }, 30);
+  }
+
+  const statsObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        document.querySelectorAll('[data-target]').forEach(animateCounter);
+        statsObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+
+  statsObserver.observe(document.querySelector('.stats-bar'));
+</script>
+</body>
+</html>
